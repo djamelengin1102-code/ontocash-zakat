@@ -1,0 +1,139 @@
+# ==============================================================================
+# OntoCash & Zakat - Domain Ontology & Financial Rules Configuration
+# Version: 1.0.0
+# Architecture: Multi-Agent Collaborative System (Input -> Traitement -> Output)
+# ==============================================================================
+
+project_metadata:
+  name: "OntoCash & Zakat"
+  repository: "ontocash-zakat"
+  base_currency: "DZD" # الدينار الجزائري
+  systemic_logic:
+    - stage_1: "Input (Data Ingestion & Structuring)"
+    - stage_2: "Traitement (Quantitative & Zakat Processing)"
+    - stage_3: "Output (Strategic Audit & Decision Reporting)"
+
+# ------------------------------------------------------------------------------
+# 1. الأنطولوجيا المالية للأصول والخصوم (الوعاء الزكوي)
+# ------------------------------------------------------------------------------
+zakat_ontology:
+  zakatable_assets:
+    - id: "CASH_LIQUIDITY"
+      label_ar: "سيولة نقدية"
+      label_en: "Cash Liquidity"
+      components:
+        - "النقد في الصندوق (الخزينة)"
+        - "الأرصدة البنكية الجارية"
+      valuation_rule: "القيمة الاسمية الفعلية وقت تمام الحول"
+      operator: "+"
+
+    - id: "TRADE_GOODS"
+      label_ar: "عروض تجارة"
+      label_en: "Trade Goods & Inventory"
+      components:
+        - "السلع الجاهزة للبيع في المؤسسة"
+        - "السلع قيد التصنيع والمواد الأولية في الورشة"
+      valuation_rule: "التقييم بسعر البيع الجاري (القيمة السوقية) وليس سعر التكلفة"
+      operator: "+"
+
+    - id: "RECEIVABLES_GOOD"
+      label_ar: "ديون مرجوة"
+      label_en: "Collectible Receivables"
+      components:
+        - "الذمم المدينة عند الزبائن الموثوق سدادهم"
+      valuation_rule: "تُضم بالكامل إلى الوعاء الزكوي"
+      operator: "+"
+
+  deductible_liabilities:
+    - id: "CURRENT_LIABILITIES"
+      label_ar: "خصوم حالة"
+      label_en: "Current Due Liabilities"
+      components:
+        - "مستحقات الموردين الحالة"
+        - "الضرائب والرسوم المستحقة"
+        - "الرواتب والأجور غير المدفوعة"
+      valuation_rule: "تُخصم من إجمالي الأصول الزكوية"
+      operator: "-"
+
+  exclusions:
+    - id: "FIXED_ASSETS"
+      label_ar: "أصول ثابتة مستبعدة"
+      label_en: "Excluded Fixed Assets"
+      items:
+        - "الآلات ومعدات الورشة"
+        - "العقارات والمباني"
+        - "السيارات ووسائل النقل"
+        - "الأثاث والتجهيزات المكتبية"
+      rule: "لا تدخل في حساب الوعاء الزكوي نهائياً"
+
+  calculation_formulas:
+    net_zakat_base: "(CASH_LIQUIDITY + TRADE_GOODS + RECEIVABLES_GOOD) - CURRENT_LIABILITIES"
+    rates:
+      lunar_year_hijri:
+        rate: 0.025 # 2.5%
+        label_ar: "حول قمري (2.5%)"
+      solar_year_gregorian:
+        rate: 0.02577 # 2.577%
+        label_ar: "سنة ميلادية (2.577%)"
+
+# ------------------------------------------------------------------------------
+# 2. أنطولوجيا التدفقات المالية الأسبوعية (Weekly Cash Flow)
+# ------------------------------------------------------------------------------
+cashflow_ontology:
+  flow_types:
+    - id: "INFLOW"
+      label_ar: "تدفق داخل (مقبوضات / مبيعات)"
+      sign: 1
+    - id: "OUTFLOW"
+      label_ar: "تدفق خارج (مدفوعات / مصاريف)"
+      sign: -1
+
+  weekly_kpis:
+    - "إجمالي التدفقات الداخلة (Total Inflow)"
+    - "إجمالي التدفقات الخارجة (Total Outflow)"
+    - "صافي التدفق النقدي الأسبوعي (Net Cash Flow = Inflow - Outflow)"
+    - "نسبة التغير عن الأسبوع السابق (WoW % Change)"
+    - "أكبر 3 بنود استنزافاً للسيولة (Top 3 Cash Drains)"
+
+# ------------------------------------------------------------------------------
+# 3. مصفوفة توزيع المهام التشاركية (Multi-Agent Pipeline)
+# ------------------------------------------------------------------------------
+multi_agent_pipeline:
+  workflow_statuses_notion:
+    - "1. إدخال Gemini"
+    - "2. حساب ChatGPT"
+    - "3. تدقيق وتقرير Claude"
+    - "4. مؤرشف في GitHub"
+
+  agents:
+    - agent: "Grok"
+      role: "Infrastructure, Mining & Sync Engineer"
+      stage: "DevOps & Automation"
+      responsibilities:
+        - "التنقيب في GitHub عن مشاريع مفتوحة المصدر ودمجها"
+        - "كتابة سكربتات الربط مع Notion API وتصدير CSV/JSON"
+        - "إدارة النسخ الاحتياطي وتحديث مستودع ontocash-zakat"
+
+    - agent: "Gemini"
+      role: "Data Ingestion & Structuring"
+      stage: "Input"
+      responsibilities:
+        - "استخراج البيانات من الفواتير المصورة، مسودات الجرد، وكشوف الحسابات"
+        - "تصنيف البيانات وفق مفاهيم الأنطولوجيا أعلاه واستبعاد الأصول الثابتة"
+        - "توليد جداول Markdown وكود CSV نظيف للإدخال في Notion"
+
+    - agent: "ChatGPT"
+      role: "Quantitative & Zakat Processor"
+      stage: "Traitement"
+      responsibilities:
+        - "تحليل ملفات CSV/JSON برمجياً (Python) لضمان دقة الحسابات"
+        - "حساب مؤشرات التدفق النقدي الأسبوعي ومقارنة الأسابيع"
+        - "حساب صافي الوعاء الزكوي واستخراج قيمة الزكاة (2.5% / 2.577%)"
+
+    - agent: "Claude"
+      role: "Strategic Auditor & Decision Reporter"
+      stage: "Output"
+      responsibilities:
+        - "تدقيق مخرجات ChatGPT منطقياً وشرعياً وفق ملف الأنطولوجيا"
+        - "صياغة التقرير الإداري التنفيذي بتنسيق Markdown جاهز لـ Notion"
+        - "تقديم 3 توصيات عملية لتحسين السيولة وتوجيه الإدارة"
