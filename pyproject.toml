@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ontocash-zakat"
+version = "0.1.0"
+description = "Ontology-driven financial system linking Notion to weekly cash-flow monitoring and annual corporate Zakat calculation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "OntoCash Team"}
+]
+keywords = ["zakat", "notion", "ontology", "cashflow", "islamic-finance", "accounting"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+dependencies = [
+    "notion-client>=2.2.1",
+    "pandas>=2.0.0",
+    "pydantic>=2.5.0",
+    "pyyaml>=6.0",
+    "zakat>=0.3.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.25.0",
+    "rich>=13.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+]
+advanced-zakat = [
+    "zakatrs>=1.0.0",
+]
+
+[project.scripts]
+ontocash-weekly = "scripts.run_weekly:main"
+ontocash-export = "scripts.export_to_csv:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
