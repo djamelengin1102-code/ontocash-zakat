@@ -1,0 +1,154 @@
+# OntoCash & Zakat Core Ontology (Lightweight)
+# Version: 0.2.0 — Aligned with Unified Operational Charter
+# Format: YAML (convertible to JSON / OWL)
+# Currency: Algerian Dinar (DZD / دج)
+# License: MIT (project-owned)
+
+ontology:
+  name: OntoCashZakatCore
+  version: "0.2.0"
+  namespace: "https://ontocash.local/ontology#"
+  prefix: oc
+  description: >
+    Domain ontology for institutional financial management and Zakat calculation.
+    Pipeline: Input (Gemini) → Traitement (ChatGPT) → Output/Audit (Claude) → Archive (GitHub).
+    Data hub: Notion. Automation & mining: Grok + GitHub.
+
+# ============================================================
+# CURRENCY & RATES (Authoritative)
+# ============================================================
+currency:
+  code: DZD
+  symbol: "دج"
+  name: "Algerian Dinar"
+
+zakat_rates:
+  lunar_haul: 0.025      # 2.5% — الحول القمري
+  solar_year: 0.02577    # 2.577% — السنة الميلادية
+
+# ============================================================
+# ZAKATABLE BASE CLASSIFICATION (الوعاء الزكوي)
+# ============================================================
+zakatable_categories:
+  cash_liquidity:          # 1. سيولة نقدية
+    description: "النقد في الصندوق (الخزينة) + الأرصدة البنكية الجارية"
+    includes: [cash_on_hand, bank_current]
+    is_zakatable: true
+
+  trade_goods:             # 2. عروض تجارة
+    description: "السلع الجاهزة + السلع قيد التصنيع (مُقوّمة بسعر البيع الجاري)"
+    includes: [finished_goods, work_in_progress]
+    valuation: selling_price
+    is_zakatable: true
+
+  expected_receivables:    # 3. ديون مرجوة
+    description: "الذمم المدينة عند الزبائن الموثوق سدادهم"
+    includes: [trade_receivables_reliable]
+    is_zakatable: true
+
+  current_liabilities:     # 4. خصوم حالة (تُطرح)
+    description: "الديون والالتزامات الواجب سدادها حالياً (موردون، ضرائب، رواتب)"
+    includes: [suppliers, taxes_payable, salaries_payable]
+    is_deductible: true
+
+excluded_from_zakat:
+  - fixed_assets           # آلات، معدات الورشة، عقارات — تُستبعد تماماً
+  - long_term_investments
+  - doubtful_receivables
+
+# ============================================================
+# CORE EQUATION
+# ============================================================
+# صافي الوعاء الزكوي = (سيولة نقدية + عروض تجارة + ديون مرجوة) − خصوم حالة
+# مقدار الزكاة = صافي الوعاء × 2.5% (قمري) أو × 2.577% (ميلادي)
+
+# ============================================================
+# CORE CLASSES
+# ============================================================
+classes:
+
+  Entity:
+    description: المؤسسة أو الشخص القانوني
+    properties:
+      - id
+      - name
+      - type                 # company | partnership | individual
+      - jurisdiction         # DZ default
+      - fiscal_year_start
+
+  Asset:
+    description: أصل اقتصادي
+    properties:
+      - id
+      - name
+      - value                # رقم فقط بالدينار الجزائري
+      - currency             # always DZD
+      - category             # cash_liquidity | trade_goods | expected_receivables | fixed_asset | other
+      - is_zakatable
+      - haul_start_date
+      - valuation_method     # selling_price | cost | market
+      - notes
+
+  Liability:
+    description: التزام واجب السداد
+    properties:
+      - id
+      - name
+      - amount
+      - currency             # DZD
+      - due_date
+      - is_current           # خصم حالة؟
+      - is_deductible_for_zakat
+      - notes
+
+  CashFlow:
+    description: تدفق نقدي أسبوعي
+    properties:
+      - id
+      - date
+      - amount               # رقم فقط بالدينار
+      - direction            # inflow | outflow
+      - category             # operating | investing | financing
+      - description
+      - related_account
+      - pipeline_status      # 1_gemini_input | 2_chatgpt_calc | 3_claude_audit | 4_github_archive
+
+  ZakatPeriod:
+    description: فترة حول زكوي
+    properties:
+      - id
+      - start_date
+      - end_date
+      - calendar_type        # lunar | solar
+      - total_zakatable
+      - nisab
+      - zakat_due
+      - rate                 # 0.025 or 0.02577
+      - status               # draft | calculated | audited | paid
+
+# ============================================================
+# MULTI-AGENT PIPELINE TRACKING
+# ============================================================
+pipeline_stages:
+  - id: 1_gemini_input
+    agent: Gemini
+    role: "استخراج وتصنيف البيانات الخام"
+  - id: 2_chatgpt_calc
+    agent: ChatGPT
+    role: "المعالجة الكمية وحساب التدفقات والزكاة"
+  - id: 3_claude_audit
+    agent: Claude
+    role: "التدقيق الشرعي والمحاسبي + التقرير الإداري"
+  - id: 4_github_archive
+    agent: Grok + GitHub
+    role: "الأرشفة والأتمتة والنسخ الاحتياطي"
+
+# ============================================================
+# NOTION MAPPING
+# ============================================================
+notion_databases:
+  Assets: "الأصول الزكوية وغير الزكوية"
+  CashFlowsWeekly: "التدفقات النقدية الأسبوعية"
+  Liabilities: "الخصوم والحالة"
+  ZakatAssessments: "تقييمات الزكاة السنوية"
+  Dashboard: "لوحة المتابعة التشاركية"
