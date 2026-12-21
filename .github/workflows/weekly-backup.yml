@@ -1,0 +1,48 @@
+name: Weekly OntoCash Backup
+
+on:
+  schedule:
+    # كل يوم أحد الساعة 02:00 UTC
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Export Notion tables to CSV
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_ASSETS_DB_ID: ${{ secrets.NOTION_ASSETS_DB_ID }}
+          NOTION_CASHFLOWS_DB_ID: ${{ secrets.NOTION_CASHFLOWS_DB_ID }}
+          NOTION_LIABILITIES_DB_ID: ${{ secrets.NOTION_LIABILITIES_DB_ID }}
+          NOTION_ZAKAT_DB_ID: ${{ secrets.NOTION_ZAKAT_DB_ID }}
+        run: |
+          mkdir -p data/weekly
+          python -m scripts.export_to_csv --out data/weekly
+          DATE=$(date -u +%Y-%m-%d)
+          for f in data/weekly/*.csv; do
+            [ -f "$f" ] && mv "$f" "data/weekly/${DATE}_$(basename $f)"
+          done
+
+      - name: Commit backup
+        run: |
+          git config user.name "OntoCash Bot"
+          git config user.email "bot@ontocash.local"
+          git add data/weekly/
+          git diff --staged --quiet || git commit -m "chore: weekly Notion backup $(date -u +%Y-%m-%d)"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
