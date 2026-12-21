@@ -1,0 +1,25 @@
+# OntoCash & Zakat - Core dependencies
+# Python >= 3.10 recommended
+
+# Notion API
+notion-client>=2.2.1
+
+# Data handling
+pandas>=2.0.0
+pydantic>=2.5.0
+pyyaml>=6.0
+
+# Zakat calculation (primary)
+zakat>=0.3.0
+
+# Optional: advanced Zakat (uncomment if needed)
+# zakatrs>=1.0.0
+
+# Utilities
+python-dotenv>=1.0.0
+httpx>=0.25.0
+rich>=13.0.0
+
+# Development / Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
